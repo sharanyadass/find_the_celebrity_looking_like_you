@@ -1,0 +1,27 @@
+import deepface
+from deepface import DeepFace
+import numpy as np
+
+# Step 1: Load your image (user's photo)
+user_img_path = "user_photo.jpg"  # Change to your image path
+
+# Step 2: List celebrity images (put celebrity images in a folder)
+celebrity_folder = "celebrities/"  # Folder containing celebrity images
+import os
+celebrity_images = [os.path.join(celebrity_folder, img) for img in os.listdir(celebrity_folder) if img.endswith(".jpg") or img.endswith(".png")]
+
+# Step 3: Compute embedding for user's face
+user_embedding = DeepFace.represent(user_img_path, model_name="VGG-Face", enforce_detection=True)[0]["embedding"]
+
+# Step 4: Find the most similar celebrity
+best_match = None
+best_score = float('inf')
+for celeb_img in celebrity_images:
+    celeb_embedding = DeepFace.represent(celeb_img, model_name="VGG-Face", enforce_detection=True)[0]["embedding"]
+    # Use Euclidean distance
+    score = np.linalg.norm(np.array(user_embedding) - np.array(celeb_embedding))
+    if score < best_score:
+        best_score = score
+        best_match = celeb_img
+
+print(f"Best celebrity match: {best_match} with similarity score {best_score}")
